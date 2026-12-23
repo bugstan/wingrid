@@ -238,10 +238,12 @@ func (t *Tray) proc(msg uint32, wp, lp uintptr) (uintptr, bool) {
 	case msg == wmTrayCB:
 		x, y := getXY(wp)
 		t.anchor = point{x, y}
-		if loWord(lp) != 0x0200 { // mouse moves are too frequent to log
+		if loWord(lp) != wmMouseMove { // mouse moves are too frequent to log
 			t.logf("tray callback 0x%X (%d,%d)", loWord(lp), x, y)
 		}
 		switch loWord(lp) {
+		case wmMouseMove:
+			t.snap() // starts a refresh, so that the panel or the menu opens with current data
 		case ninPopupOpen:
 			t.iconHover = true
 			t.lastSeen = time.Now()
@@ -458,45 +460,6 @@ func setMenuTheme(hwnd uintptr) {
 	syscall.SyscallN(uxFlush)
 }
 
-// exec runs the callback of a menu command in a new goroutine.
-func (t *Tray) exec(c Cmd) {
-	a := t.act
-	var f func()
-	switch c.Kind {
-	case CmdKeep:
-		f = func() { a.Keep(c.Port, c.Keep) }
-	case CmdHold:
-		f = func() { a.Hold(c.Port) }
-	case CmdRelease:
-		f = func() { a.Release(c.Port) }
-	case CmdPeek:
-		f = func() { a.Peek(c.Port) }
-	case CmdClose:
-		f = func() { a.Close(c.Port) }
-	case CmdYield:
-		f = func() { a.Yield(c.Monitor) }
-	case CmdReclaim:
-		f = func() { a.Reclaim(c.Monitor) }
-	case CmdPauseAll:
-		f = a.PauseAll
-	case CmdResumeAll:
-		f = a.ResumeAll
-	case CmdPlaceAll:
-		f = a.PlaceAll
-	case CmdReap:
-		f = a.Reap
-	case CmdOpenLog:
-		f = a.OpenLog
-	case CmdOpenDir:
-		f = a.OpenDir
-	case CmdCleanup:
-		f = func() { a.Cleanup(c.Mode, c.Minutes) }
-	case CmdQuit:
-		f = a.Quit
-	}
-	go f()
-}
-
 func appendItems(h uintptr, items []MenuItem) {
 	for _, it := range items {
 		switch {
@@ -544,7 +507,7 @@ func (t *Tray) showMenu(x, y int32, fg bool) {
 	pDestroyMenu.Call(h) // also destroys the submenus
 	pPostMessageW.Call(t.hwnd, 0, 0, 0)
 	if c, ok := cmds[int(cmd)]; ok {
-		t.exec(c)
+		t.act.run(c)
 	}
 }
 

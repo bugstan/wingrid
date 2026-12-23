@@ -5,12 +5,13 @@
 
 #include "_cgo_export.h"
 #include "mac_darwin.h"
+#include "ui_darwin.h"
 
 static bool loopRunning;
 
-// onMain runs the block on the main thread while the run loop of serve is active (AppKit objects such as NSScreen are only kept up to
+// wgOnMain runs the block on the main thread while the run loop of serve is active (AppKit objects such as NSScreen are only kept up to
 // date there), otherwise directly: the other commands are short-lived and have no run loop.
-static void onMain(void (^block)(void)) {
+void wgOnMain(void (^block)(void)) {
 	if (loopRunning && ![NSThread isMainThread]) {
 		dispatch_sync(dispatch_get_main_queue(), block);
 	} else {
@@ -34,16 +35,30 @@ void wg_run_loop(void) {
 			            wgActivated(a.processIdentifier);
 		            }];
 		loopRunning = true;
+		dispatch_async(dispatch_get_main_queue(), ^{
+			wgLoopStarted();
+		});
 		[NSApp run];
 		loopRunning = false;
 		[[NSProcessInfo processInfo] endActivity:activity];
 	}
 }
 
+bool wgLoopRunning(void) {
+	return loopRunning;
+}
+
 void wg_stop_loop(void) {
 	dispatch_async(dispatch_get_main_queue(), ^{
-		[NSApp stop:nil];
-		// stop takes effect only after the next event
+		if (wgInNestedLoop()) { // stop would only end the loop of the dialog or the menu
+			wgEndNestedLoop();
+			dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 50 * NSEC_PER_MSEC), dispatch_get_main_queue(), ^{
+				wg_stop_loop();
+			});
+		} else {
+			[NSApp stop:nil];
+		}
+		// Both take effect only after the next event
 		[NSApp postEvent:[NSEvent otherEventWithType:NSEventTypeApplicationDefined
 		                                     location:NSZeroPoint
 		                                modifierFlags:0
@@ -59,7 +74,7 @@ void wg_stop_loop(void) {
 
 int wg_displays(wg_display *out, int max) {
 	__block int count = 0;
-	onMain(^{
+	wgOnMain(^{
 		@autoreleasepool {
 			CGDirectDisplayID ids[32];
 			uint32_t n = 0;
@@ -210,7 +225,7 @@ int wg_proc_args(int pid, char **out) {
 
 int wg_front(void) {
 	__block int pid = 0;
-	onMain(^{
+	wgOnMain(^{
 		@autoreleasepool {
 			pid = [NSWorkspace sharedWorkspace].frontmostApplication.processIdentifier;
 		}
@@ -220,7 +235,7 @@ int wg_front(void) {
 
 bool wg_activate(int pid) {
 	__block bool ok = false;
-	onMain(^{
+	wgOnMain(^{
 		@autoreleasepool {
 			ok = [[NSRunningApplication runningApplicationWithProcessIdentifier:pid] activateWithOptions:0];
 		}
@@ -246,7 +261,7 @@ void wg_read_input(wg_input *out) {
 int wg_session(bool *locked, bool *screenOff) {
 	CFDictionaryRef d = CGSessionCopyCurrentDictionary();
 	if (!d) {
-		return -1; // not in a desktop session (such as over SSH)
+		return -1; // no desktop session
 	}
 	@autoreleasepool {
 		*locked = [((__bridge NSDictionary *)d)[@"CGSSessionScreenIsLocked"] boolValue];

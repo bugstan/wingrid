@@ -758,3 +758,46 @@ func TestGridYieldedScreenShowsWaitingInstances(t *testing.T) {
 		t.Errorf("missing placeholder text: %s", txt)
 	}
 }
+
+func TestBuildNotice(t *testing.T) {
+	p := PaletteFor(false, true)
+	short := BuildNotice("Title", "One line", p, 1, fakeMeasure{1})
+	long := BuildNotice("A title that is much too long for one line of the notice", strings.Repeat("words and more ", 60), p, 1, fakeMeasure{1})
+	if short.W != noticeW || long.W != noticeW || short.H >= long.H {
+		t.Errorf("sizes: %dx%d, %dx%d", short.W, short.H, long.W, long.H)
+	}
+	if n := len(short.Ops); n != 3 { // icon, title, text
+		t.Errorf("%d operations", n)
+	}
+	if n := len(long.Ops); n != 2+noticeLines || !strings.HasSuffix(long.Ops[n-1].Text, "…") {
+		t.Errorf("a long text must be cut: %d operations", n)
+	}
+	for _, o := range long.Ops {
+		if o.R.X < 0 || o.R.Y < 0 || o.R.Right() > float64(long.W) || o.R.Bottom() > float64(long.H) {
+			t.Errorf("outside the notice: %+v", o)
+		}
+		if o.Kind == OpText && (fakeMeasure{1}).TextWidth(o.Font, o.Text) > int(o.R.W) {
+			t.Errorf("too wide: %q", o.Text)
+		}
+	}
+}
+
+func TestWrapSentence(t *testing.T) {
+	m := fakeMeasure{1} // FontSmall: 6 per Western character, 12 per Chinese one
+	cases := []struct {
+		s    string
+		w    int
+		want string
+	}{
+		{"No instance is idle", 72, "No instance|is idle"},
+		{"空闲、启动超过 2 小时的实例都没有。", 108, "空闲、启动超过 2|小时的实例都没有。"},
+		{"启动超过两小时，都没有", 84, "启动超过两小|时，都没有"},
+		{"averyveryverylongword x", 60, "averyveryv|erylongwor|d x"},
+		{"", 60, ""},
+	}
+	for _, c := range cases {
+		if got := strings.Join(wrapSentence(m, FontSmall, c.s, c.w), "|"); got != c.want {
+			t.Errorf("%q, %d: %q; want %q", c.s, c.w, got, c.want)
+		}
+	}
+}

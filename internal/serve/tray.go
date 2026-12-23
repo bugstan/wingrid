@@ -89,7 +89,7 @@ func (s *server) startUI() (*ui.Tray, error) {
 		OpenDir: func() { osutil.Open(config.Dir()) },
 		Quit: func() {
 			insts := s.store.Copy().Sorted()
-			text := i18n.T("Quit wingrid? The tray, auto-restore, window event recording and the CDP proxy will all stop.", "退出 wingrid：托盘、自动归位、窗口事件记录与 CDP 代理都会停止。")
+			text := i18n.T("Quit wingrid? The icon, auto-restore, window event recording and the CDP proxy will all stop.", "退出 wingrid：图标、自动归位、窗口事件记录与 CDP 代理都会停止。")
 			ok := i18n.T("Quit", "退出")
 			if len(insts) > 0 {
 				text += i18n.T(" All instances will close with it.", "所有实例会随之关闭。")

@@ -154,7 +154,7 @@ func rectOf(r mac.Rect) geom.Rect { return geom.Rect{X: r.X, Y: r.Y, W: r.W, H: 
 func ListMonitors() ([]geom.Monitor, error) {
 	ds := mac.Displays()
 	if len(ds) == 0 {
-		return nil, errors.New(i18n.T("no display found; wingrid must run in the desktop session of a logged-in user, not over SSH", "没有找到显示器；wingrid 须在已登录用户的桌面会话里运行，不能经 SSH 运行"))
+		return nil, errors.New(i18n.T("no display found; wingrid must run as the user who is logged in at the desktop", "没有找到显示器；运行 wingrid 的须是已登录桌面的用户"))
 	}
 	mons := make([]geom.Monitor, len(ds))
 	for i, d := range ds {

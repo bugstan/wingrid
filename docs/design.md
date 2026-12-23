@@ -35,7 +35,7 @@ CLI / program ──HTTP──> control API 127.0.0.1:9530 ──> serve ──W
 
 ### Supporting another system
 
-System-specific code lives in `*_windows.go` and `*_darwin.go`. The `*_other.go` files of the same packages are stubs with the same functions; `measure` and `ui` also use them on macOS. To support another system, implement `chromeproc`, `winmgr`, `syswatch`, `measure`, `ui` and `osutil` for it and narrow the build constraints of `_other.go`. No other file makes system calls.
+System-specific code lives in `*_windows.go` and `*_darwin.go`. The `*_other.go` files of the same packages are stubs with the same functions; `measure` also uses them on macOS. To support another system, implement `chromeproc`, `winmgr`, `syswatch`, `measure`, `ui` and `osutil` for it and narrow the build constraints of `_other.go`. No other file makes system calls.
 
 The macOS files need cgo and therefore a Mac to build. A build for macOS without cgo contains the stubs and only prints an error.
 
@@ -48,7 +48,7 @@ User-visible text is written in both languages at the place of use, `i18n.T("Eng
 - Chrome is started with `--remote-debugging-pipe` and opens no TCP debugging port, so the proxy is the only way in. The proxy answers `Page.bringToFront`, `Target.activateTarget`, `/json/activate` and window-moving `Browser.setWindowBounds` with success without forwarding them, refuses commands that open other windows or bypass the proxy, and turns on focus emulation so that every page believes it is focused.
 - An intermediate process starts serve outside the process tree of the user's foreground program, so Chrome has no right to take the foreground. As soon as a window appears it gets `WS_EX_NOACTIVATE` and is placed without activation.
 - The foreground window is remembered before starting, placing or restoring. It is given back only if an instance window really took the foreground, to the last user window before that. If the user clicked the instance window or its taskbar button, nothing is given back.
-- Whether it was the user is decided from the position and time of recent button presses recorded by a low-level mouse hook. Movements and injected clicks do not count. The results are `focus:user-click`, `focus:user-taskbar`, `focus:user-shell` and `focus:transient`; anything else is `focus:foreground` and triggers a notification.
+- Whether it was the user is decided from the position and time of recent button presses recorded by a low-level mouse hook. Movements and injected clicks do not count. The results are `focus:user-click`, `focus:user-taskbar`, `focus:user-shell`, `focus:returned` (the foreground was given back after a dialog of wingrid) and `focus:transient`; anything else is `focus:foreground` and triggers a notification.
 - After about 200 seconds without user input the foreground lock of Windows times out and a page script could still take the foreground. This is recorded and reported.
 
 ## macOS
@@ -64,6 +64,8 @@ What is different from the rest of this document:
 - **Closing the last window** does not end Chrome on macOS; serve then closes the browser.
 - **Keychain**: `--use-mock-keychain` avoids the keychain dialog, which would take the foreground.
 - **serve** runs the Cocoa event loop on the main thread (`osutil.RunMain`) as an app without a Dock icon, and turns off App Nap, which would slow down its timers.
+- **Menu bar icon**: layout, menu and commands are the same code as on Windows; `internal/mac/ui_darwin.m` only draws the operations of the layout and shows the menu and the dialogs. The panel is a window that never becomes active, so it does not take the focus. The confirmation dialog does, and gives the foreground back when it closes. Notices are such panels too, because the notifications of the system are only available to app bundles.
+- **Dialogs and the menu run their own event loop.** They are started from the run loop itself, not from a block of the main queue, which would hold up every other call to the main thread until they close. When serve exits, it ends them before it stops the main loop.
 
 ## Life of an instance
 

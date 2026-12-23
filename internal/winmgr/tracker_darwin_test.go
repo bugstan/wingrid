@@ -145,3 +145,25 @@ func TestForegroundSource(t *testing.T) {
 		t.Error("Command alone is no switch")
 	}
 }
+
+// The foreground goes back to an instance that the user had brought there, such as after a dialog of wingrid: not an incident.
+func TestReturnToUsersInstance(t *testing.T) {
+	const pid = 4_000_000 // no such process
+	var got []FgSource
+	tr := &Tracker{items: map[int]*tracked{9533: {}}, cb: Callbacks{
+		OnForeground: func(_ int, _ uintptr, src FgSource) { got = append(got, src) },
+		Logf:         t.Logf,
+	}}
+	tr.items[9533].PID, tr.items[9533].port = pid, 9533
+	tr.fg.down = click{at: time.Now(), pid: pid}
+	tr.onActivated(pid)
+	if len(got) != 1 || tr.fg.user != pid {
+		t.Fatalf("click on the instance: %d events, user %d", len(got), tr.fg.user)
+	}
+	tr.fg.down = click{at: time.Now().Add(-time.Minute), pid: pid}
+	tr.onActivated(uint32(os.Getpid()))
+	tr.onActivated(pid)
+	if h := appHandle(pid); len(got) != 2 || JudgeForeground(h, h, got[1]) != ForegroundReturned {
+		t.Errorf("%v", got[1:])
+	}
+}

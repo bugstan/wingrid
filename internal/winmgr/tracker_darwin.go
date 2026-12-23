@@ -12,6 +12,7 @@ package winmgr
 // becomes active and the user did not cause it, the app that was active before is activated again. A page can cause this with window.open.
 
 import (
+	"os"
 	"sync"
 	"time"
 
@@ -375,6 +376,9 @@ func (t *Tracker) watchForeground() {
 
 // onActivated handles an app that became active.
 func (t *Tracker) onActivated(pid uint32) {
+	if pid == uint32(os.Getpid()) {
+		return // our own dialog; it gives the foreground back itself
+	}
 	port, peek, ok := t.byPID(pid)
 	if !ok || peek {
 		t.fg.user = pid
@@ -476,6 +480,9 @@ func (s *fgState) source(pid uint32, h uintptr, now time.Time) FgSource {
 		return m
 	}
 	src := FgSource{Prev: uintptr(s.user), InputAgoMS: -1, Down: conv(s.down, true), Up: conv(s.up, false)}
+	if s.user == pid {
+		src.Prev = h
+	}
 	if ago := now.Sub(s.switchedAt); ago <= appSwitchFor {
 		src.PrevClass, src.InputAgoMS = appSwitcher, ago.Milliseconds()
 	}

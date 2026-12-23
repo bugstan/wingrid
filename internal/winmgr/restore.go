@@ -73,6 +73,7 @@ const (
 	ForegroundTransient                            // not a user click, but the window is no longer the foreground when the event is processed (a brief flash or a false report)
 	ForegroundUserShell                            // the user switched to the window with Alt+Tab / Task View (see ShellSwitch)
 	ForegroundUserTaskbar                          // the user just clicked a taskbar button / thumbnail (see TaskbarClick)
+	ForegroundReturned                             // the window was the foreground before one of serve's own dialogs or menus and is so again
 )
 
 // FgSource holds the clues to why an instance window became the foreground: the previous foreground window (recorded
@@ -229,8 +230,8 @@ func ShellSwitch(s FgSource) bool {
 
 // JudgeForeground checks a foreground event of hwnd against the current foreground window cur and the clues src. User
 // click: the hook recorded a non-injected click on this window within 1 second. Otherwise only if the window really
-// is the foreground now does it go on to tell apart a taskbar click (TaskbarClick), a keyboard switch (ShellSwitch)
-// and activation by a program (ForegroundReal, notifies).
+// is the foreground now does it go on to tell apart a taskbar click (TaskbarClick), a keyboard switch (ShellSwitch),
+// the return from a dialog of serve (ForegroundReturned) and activation by a program (ForegroundReal, notifies).
 func JudgeForeground(hwnd, cur uintptr, src FgSource) ForegroundVerdict {
 	switch {
 	case ClickedOn(src, hwnd):
@@ -241,6 +242,8 @@ func JudgeForeground(hwnd, cur uintptr, src FgSource) ForegroundVerdict {
 		return ForegroundUserTaskbar
 	case ShellSwitch(src):
 		return ForegroundUserShell
+	case src.Prev == hwnd:
+		return ForegroundReturned
 	}
 	return ForegroundReal
 }

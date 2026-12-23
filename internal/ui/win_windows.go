@@ -85,6 +85,7 @@ const (
 	wmMouseActivate  = 0x0021
 	wmNCActivate     = 0x0086
 	wmTimer          = 0x0113
+	wmMouseMove      = 0x0200
 	wmContextMenu    = 0x007B
 	wmDpiChanged     = 0x02E0
 	wmUser           = 0x0400

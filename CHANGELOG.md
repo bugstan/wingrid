@@ -6,8 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/).
 
 ### Added
 
-- macOS (tested on macOS 26), without a menu bar icon, GPU measurement and audio recording. See [Usage](docs/usage.md#macos).
+- macOS (tested on macOS 26), without GPU measurement and audio recording. See [Usage](docs/usage.md#macos).
 - `wingrid version`, `/version` and `serve.log` show the version of wingrid. The command also works while the background process is not running.
+
+### Fixed
+
+- The tray menu could show the instances of an earlier moment when it was opened with a quick click.
+- Closing a dialog of wingrid while an instance was the foreground window reported that the instance had come to the front.
 
 ## [0.1.0] - 2026-12-24
 

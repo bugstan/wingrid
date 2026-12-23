@@ -60,14 +60,14 @@ Everything is in the data directory, `%LOCALAPPDATA%\wingrid` or on macOS `~/Lib
 | `config.json` | Your configuration (optional) |
 | `profiles` | Chrome profiles, one per port, reused. On macOS their cookies and saved passwords are not protected by the login keychain, so that starting an instance never opens a keychain dialog |
 | `state.json` | Cleanup settings, yielded and opened monitors, last Chrome version |
-| `serve.log` | Log of the background process (on Windows also: tray menu → Open log) |
+| `serve.log` | Log of the background process (also: icon menu → Open log) |
 | `serve-crash.log` | Output of a crash |
 
 ## macOS
 
-- Run wingrid in the desktop session of the logged-in user, for example in Terminal. Over SSH it finds no monitor.
+- Run wingrid as the user who is logged in at the desktop, for example in Terminal. Over SSH it works only as that same user.
 - It needs no permissions (accessibility, screen recording or input monitoring).
-- There is no menu bar icon. Use the command line instead: `status -text`, `yield`, `reclaim`, `stop`, `serve-stop`. Notices are only written to `serve.log`, and automatic cleanup uses its default settings.
+- The icon is in the menu bar. Rest the pointer on it for the panel, click it for the menu. When the menu bar is full, macOS hides icons; everything except the automatic cleanup settings and keeping an instance is also available on the command line. Notices appear at the top right of the screen for 8 seconds and are not kept in Notification Center.
 - Sizes and positions are in points, not in physical pixels.
 - Every instance has its own icon in the Dock. Clicking it or the window, or choosing it with Command+Tab, brings the instance to the front as usual.
 - When a page opens a window with `window.open` or focuses it, macOS lets Chrome take the focus. wingrid gives it back within about 5 to 20 milliseconds; a key pressed at that moment can be lost.
@@ -88,5 +88,5 @@ Look at `serve.log` first.
 | The window flickers on every screenshot | The emulated `deviceScaleFactor` differs from `scale` |
 | A command answers 403 | `WINGRID_TOKEN` is missing or belongs to another instance |
 | The `rec` lock is refused | The session is locked or the screen is off |
-| `start` fails on macOS: no display found | wingrid runs over SSH or in another session without a desktop. Run `serve-stop`, then start it in Terminal on the Mac |
-| An instance window came to the front | Clicking it or its taskbar button or Dock icon does that on purpose. Otherwise the tray shows a notice and `serve.log` has the details |
+| `start` fails on macOS: no display found | wingrid runs as a user who is not logged in at the desktop. Run `serve-stop`, log in on the Mac, then start it as that user |
+| An instance window came to the front | Clicking it or its taskbar button or Dock icon does that on purpose. Otherwise wingrid shows a notice and `serve.log` has the details |

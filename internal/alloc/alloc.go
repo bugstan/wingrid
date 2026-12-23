@@ -344,10 +344,10 @@ func displaySettings() string {
 	return i18n.T("Settings → System → Display → Advanced display", "设置 → 系统 → 屏幕 → 高级显示")
 }
 
-// orTray is the other way to open or reclaim a monitor; there is no tray on macOS.
+// orTray is the other way to open or reclaim a monitor.
 func orTray() string {
 	if runtime.GOOS == "darwin" {
-		return ""
+		return i18n.T(", or menu bar icon → Monitors", "，或菜单栏图标 → 显示器")
 	}
 	return i18n.T(", or tray → Monitors", "，或托盘 → 显示器")
 }

@@ -88,12 +88,18 @@ func RunLoop(f func() error) error {
 	}
 	var err error
 	go func() {
+		<-loopStarted
 		err = f()
 		C.wg_stop_loop()
 	}()
 	C.wg_run_loop()
 	return err
 }
+
+var loopStarted = make(chan struct{})
+
+//export wgLoopStarted
+func wgLoopStarted() { close(loopStarted) }
 
 // Displays lists the active displays.
 func Displays() []Display {

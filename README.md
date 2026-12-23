@@ -36,7 +36,7 @@ To build it yourself, clone the repository and run `./build.sh`, which writes `d
 
 ## Quick start
 
-On macOS, run wingrid in the desktop session (for example in Terminal), not over SSH.
+On macOS, run wingrid as the user who is logged in at the desktop, for example in Terminal.
 
 With only one monitor, open it for wingrid first: `wingrid serve-start`, then `wingrid reclaim -monitor primary`.
 
@@ -44,7 +44,7 @@ With only one monitor, open it for wingrid first: `wingrid serve-start`, then `w
 wingrid start -owner demo
 ```
 
-This starts the background process if necessary (on Windows its icon appears in the tray) and prints the new instance:
+This starts the background process if necessary (its icon appears in the tray or, on macOS, in the menu bar) and prints the new instance:
 
 ```json
 {
@@ -86,7 +86,7 @@ wingrid listens on `127.0.0.1` only and refuses requests sent by web pages. Work
 - CDP cannot open new tabs (`browser.newPage()` fails); use the existing one.
 - All instances close when the background process exits.
 - While the session is locked or the screen is off, pages are not rendered at a realistic pace.
-- On macOS there is no menu bar icon, GPU measurement or audio recording yet, and a page that opens a window with `window.open` takes the focus for a few milliseconds until wingrid gives it back; a key pressed at that moment can be lost.
+- On macOS there is no GPU measurement or audio recording yet, and a page that opens a window with `window.open` takes the focus for a few milliseconds until wingrid gives it back; a key pressed at that moment can be lost.
 
 ## Development
 

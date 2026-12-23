@@ -1,7 +1,7 @@
 // Package serve is the resident process of wingrid. It holds the state (in memory; the cleanup settings, yielded monitors, primary monitor openings and the Chrome version
 // are written atomically to state.json in the run directory), offers the control API (127.0.0.1:9530), launches, places and reaps Chrome instances
 // with a CDP proxy for each, tracks windows (auto-restore, WS_EX_NOACTIVATE, foreground watch), handles system events (relayout on monitor changes,
-// recordings invalidated by a locked session or a screen that is off, keep-awake) and shows the tray UI (internal/ui; none on macOS yet).
+// recordings invalidated by a locked session or a screen that is off, keep-awake) and shows the tray UI (internal/ui; the menu bar icon on macOS).
 // It ends only through "Quit" in the tray or serve-stop (confirmed first; all instances close with it).
 package serve
 
@@ -627,6 +627,10 @@ func (s *server) onForeground(port int, hwnd uintptr, src winmgr.FgSource) {
 	case winmgr.ForegroundUserShell:
 		s.logf("port %d: instance window 0x%X brought to the foreground by the user through Alt+Tab / Task View (%s), recorded without notifying", port, hwnd, src)
 		s.addPending(port, state.Event{T: nowMS(), Kind: "focus:user-shell"})
+		return
+	case winmgr.ForegroundReturned:
+		s.logf("port %d: instance window 0x%X is the foreground again after a dialog or menu of wingrid, recorded without notifying", port, hwnd)
+		s.addPending(port, state.Event{T: nowMS(), Kind: "focus:returned"})
 		return
 	case winmgr.ForegroundTransient:
 		s.logf("port %d: foreground event of instance window 0x%X (not a user click) arrived when the foreground was already 0x%X, recorded as transient without notifying (%s)", port, hwnd, cur, src)

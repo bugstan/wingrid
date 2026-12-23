@@ -68,6 +68,10 @@ func TestJudgeForeground(t *testing.T) {
 			t.Errorf("%s: should still be treated as program activation, got %v", name, v)
 		}
 	}
+	// Back from a dialog of serve, whose windows are not recorded as the previous foreground
+	if v := JudgeForeground(1, 1, FgSource{Prev: 1, Down: noClick, Up: noClick}); v != ForegroundReturned {
+		t.Errorf("back to the window that was the foreground before: %v", v)
+	}
 	// Still transient when the foreground is no longer this window (a taskbar click does not change that)
 	if JudgeForeground(1, 2, with(click(7, "Shell_TrayWnd", "explorer.exe", 50, false), noClick)) != ForegroundTransient {
 		t.Fatal("still transient when the foreground is no longer this window")

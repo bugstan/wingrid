@@ -1,7 +1,7 @@
 package ui
 
 // Structure of the context menu (pure logic): builds the menu tree from a snapshot. Every clickable item carries a command, and
-// the Windows side calls the function in Actions for it.
+// the system side calls the function in Actions for it (Actions.run).
 
 import (
 	"fmt"
@@ -151,6 +151,44 @@ func sortedScreens(in []ScreenView) []ScreenView {
 		return out[i].Rect.Y < out[j].Rect.Y
 	})
 	return out
+}
+
+// run runs the callback of a menu command in a new goroutine.
+func (a Actions) run(c Cmd) {
+	var f func()
+	switch c.Kind {
+	case CmdKeep:
+		f = func() { a.Keep(c.Port, c.Keep) }
+	case CmdHold:
+		f = func() { a.Hold(c.Port) }
+	case CmdRelease:
+		f = func() { a.Release(c.Port) }
+	case CmdPeek:
+		f = func() { a.Peek(c.Port) }
+	case CmdClose:
+		f = func() { a.Close(c.Port) }
+	case CmdYield:
+		f = func() { a.Yield(c.Monitor) }
+	case CmdReclaim:
+		f = func() { a.Reclaim(c.Monitor) }
+	case CmdPauseAll:
+		f = a.PauseAll
+	case CmdResumeAll:
+		f = a.ResumeAll
+	case CmdPlaceAll:
+		f = a.PlaceAll
+	case CmdReap:
+		f = a.Reap
+	case CmdOpenLog:
+		f = a.OpenLog
+	case CmdOpenDir:
+		f = a.OpenDir
+	case CmdCleanup:
+		f = func() { a.Cleanup(c.Mode, c.Minutes) }
+	case CmdQuit:
+		f = a.Quit
+	}
+	go f()
 }
 
 // PlacePopup computes the position of the popup panel: next to the tray icon, opening toward the work area (clear of the taskbar)

@@ -36,7 +36,7 @@ go install github.com/bugstan/wingrid@main
 
 ## 快速开始
 
-在 macOS 上，要在桌面会话里运行（如「终端」），不能经 SSH 运行。
+在 macOS 上，要用已登录桌面的那个用户运行，如在「终端」里。
 
 只有一块显示器时，先把它开放给 wingrid：`wingrid serve-start`，再 `wingrid reclaim -monitor 主屏`。
 
@@ -44,7 +44,7 @@ go install github.com/bugstan/wingrid@main
 wingrid start -owner demo
 ```
 
-常驻进程没在运行时会自动启动（Windows 上托盘里出现图标），然后输出这个实例的信息：
+常驻进程没在运行时会自动启动（图标出现在托盘里，macOS 上在菜单栏里），然后输出这个实例的信息：
 
 ```json
 {
@@ -86,7 +86,7 @@ wingrid 只监听 `127.0.0.1`，并拒绝网页发来的请求。操作某个实
 - 不能用 CDP 新建标签页（`browser.newPage()` 会报错），要用已有的那个。
 - 常驻进程退出时，所有实例会一起关闭。
 - 锁屏或显示器关闭时，页面渲染节奏不真实。
-- macOS 上还没有菜单栏图标、GPU 测量和录音；页面用 `window.open` 开窗口时会占用焦点几毫秒，wingrid 随即还回，正好在这一刻按下的键可能丢失。
+- macOS 上还没有 GPU 测量和录音；页面用 `window.open` 开窗口时会占用焦点几毫秒，wingrid 随即还回，正好在这一刻按下的键可能丢失。
 
 ## 开发
 
