@@ -6,7 +6,8 @@
 // descriptors 0 to count-1 at startup. Chrome reads from _get_osfhandle(3) and writes to _get_osfhandle(4); messages are JSON separated by \x00.
 // This is the same as uv_spawn in Node / libuv (Playwright starts Chrome with stdio: [..., 'pipe', 'pipe']).
 //
-// This file is platform-independent (arguments, encoding) and can be tested on Linux; the Win32 calls are in chromeproc_windows.go.
+// This file is platform-independent (arguments, encoding) and can be tested on Linux; the Win32 calls are in chromeproc_windows.go. On macOS
+// (chromeproc_darwin.go) the descriptors are simply inherited, and the window is created over the pipe, see there.
 package chromeproc
 
 import (

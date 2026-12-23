@@ -2,7 +2,7 @@
 // variables (devenv.go). Setup applies them to the packages that use them.
 package config
 
-// Configuration file: config.json in the run directory (default: %LOCALAPPDATA%\wingrid\config.json). It may be missing; missing fields get defaults.
+// Configuration file: config.json in the run directory (default: %LOCALAPPDATA%\wingrid\config.json, on macOS ~/Library/Application Support/wingrid/config.json). It may be missing; missing fields get defaults.
 // It is read on every wingrid run; serve only picks up changes after a restart. Invalid content is an error, with no fallback to defaults.
 
 import (
@@ -15,6 +15,7 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 
 	"github.com/bugstan/wingrid/internal/cdpproxy"
@@ -27,7 +28,7 @@ const maxRecordCapacity = 6
 
 // Config is the content of config.json.
 type Config struct {
-	// ChromePath is the full path of chrome.exe; empty means it is searched for.
+	// ChromePath is the full path of chrome.exe (on macOS of the executable inside the app); empty means it is searched for.
 	ChromePath string `json:"chromePath"`
 	// Scale is the device scale forced on instances.
 	Scale float64 `json:"scale"`
@@ -46,7 +47,11 @@ type Viewport struct {
 }
 
 func defaults() Config {
-	return Config{Scale: geom.DefaultDeviceScale, Viewport: Viewport{geom.DefaultViewportW, geom.DefaultViewportH}, RecordCapacity: 2}
+	c := Config{Scale: geom.DefaultDeviceScale, Viewport: Viewport{geom.DefaultViewportW, geom.DefaultViewportH}, RecordCapacity: 2}
+	if runtime.GOOS == "darwin" {
+		c.Viewport.Height = geom.MacViewportH
+	}
+	return c
 }
 
 // Current is the configuration in effect (set by main at startup).
@@ -63,9 +68,8 @@ func parseConfig(b []byte) (Config, error) {
 	if _, err := d.Token(); err != io.EOF {
 		return c, errors.New(i18n.T("unexpected content after the JSON value", "JSON 之后还有内容"))
 	}
-	// serve recognizes instances by the process name chrome.exe; one started from another file name would not be recognized
-	if p := strings.ReplaceAll(c.ChromePath, "/", "\\"); p != "" && (!winAbs(p) || !strings.EqualFold(p[strings.LastIndex(p, "\\")+1:], "chrome.exe")) {
-		return c, fmt.Errorf(i18n.T("chromePath %q must be the full path of chrome.exe", "chromePath %q 须为 chrome.exe 的完整路径"), c.ChromePath)
+	if err := checkChromePath(c.ChromePath, runtime.GOOS); err != nil {
+		return c, err
 	}
 	if c.RecordCapacity < 1 || c.RecordCapacity > maxRecordCapacity {
 		return c, fmt.Errorf(i18n.T("recordCapacity must be 1 to %d", "recordCapacity 须为 1～%d"), maxRecordCapacity)
@@ -79,6 +83,25 @@ func parseConfig(b []byte) (Config, error) {
 	return c, nil
 }
 
+// checkChromePath validates chromePath. serve recognizes instances by the process name (chrome.exe, "Google Chrome..." on macOS); one started
+// from another file name would not be recognized.
+func checkChromePath(path, goos string) error {
+	if path == "" {
+		return nil
+	}
+	if goos == "darwin" {
+		if !strings.HasPrefix(path, "/") || !strings.HasPrefix(path[strings.LastIndex(path, "/")+1:], "Google Chrome") || strings.HasSuffix(path, ".app") {
+			return fmt.Errorf(i18n.T("chromePath %q must be the full path of the executable, such as /Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "chromePath %q 须为可执行文件的完整路径，如 /Applications/Google Chrome.app/Contents/MacOS/Google Chrome"), path)
+		}
+		return nil
+	}
+	p := strings.ReplaceAll(path, "/", "\\")
+	if !winAbs(p) || !strings.EqualFold(p[strings.LastIndex(p, "\\")+1:], "chrome.exe") {
+		return fmt.Errorf(i18n.T("chromePath %q must be the full path of chrome.exe", "chromePath %q 须为 chrome.exe 的完整路径"), path)
+	}
+	return nil
+}
+
 // apply sets the configuration in the packages (called before run, before any goroutine starts).
 func (c Config) apply() error {
 	if err := geom.SetView(c.Scale, c.Viewport.Width, c.Viewport.Height); err != nil {
@@ -90,12 +113,12 @@ func (c Config) apply() error {
 	return nil
 }
 
-// setupConfig reads config.json in the run directory and applies it; defaults apply if the file does not exist.
+// setupConfig reads config.json in the run directory and applies it, or the defaults if the file does not exist.
 func setupConfig() error {
 	path := filepath.Join(Dir(), "config.json")
 	b, err := os.ReadFile(path)
 	if errors.Is(err, fs.ErrNotExist) {
-		return nil
+		return defaults().apply()
 	}
 	if err != nil {
 		return err

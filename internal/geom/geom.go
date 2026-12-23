@@ -9,7 +9,8 @@ import (
 	"github.com/bugstan/wingrid/internal/i18n"
 )
 
-// Rect is a rectangle in physical pixels (the process is per-monitor DPI aware V2, so all Win32 coordinates share these pixels).
+// Rect is a rectangle in physical pixels (the process is per-monitor DPI aware V2, so all Win32 coordinates share these pixels). On macOS the
+// unit is the point (see UsePoints); wherever this package says physical pixels, read points there.
 type Rect struct {
 	X int `json:"x"`
 	Y int `json:"y"`
@@ -65,6 +66,8 @@ const (
 	DefaultDeviceScale = 1.5
 	DefaultViewportW   = 400
 	DefaultViewportH   = 800
+	// MacViewportH is the default height on macOS: with the tab strip, 800 would not fit on the screen of a MacBook.
+	MacViewportH = 700
 )
 
 // ViewportW and ViewportH are the page viewport (CSS pixels) every slot must fit at least. They come from the configuration (SetView).
@@ -86,6 +89,28 @@ func SetView(scale float64, w, h int) error {
 	return nil
 }
 
+// points is set on macOS.
+var points bool
+
+// UsePoints selects the coordinates of macOS: window positions and sizes are in points, whatever DeviceScale is, and one point is one CSS
+// pixel. Call it only at startup.
+func UsePoints() { points = true }
+
+// UnitScale is the number of coordinate units (physical pixels, points on macOS) per CSS pixel.
+func UnitScale() float64 {
+	if points {
+		return 1
+	}
+	return DeviceScale
+}
+
+// Normal Chrome windows on macOS (points): height of the tab strip and the toolbar, and the smallest size of a window.
+const (
+	macFrameH = 87
+	macMinW   = 500
+	macMinH   = 375
+)
+
 // Limits of app windows (--app) and the required viewport. An app window has no tab strip and no address bar; its minimum width is only that
 // of the title bar buttons (measured: a window 200 logical pixels wide can still be placed), so it is not a constraint.
 // Page viewport (CSS pixels) = (slot in physical pixels - window frame and title bar) / DeviceScale, rounded down. Frame and title bar vary
@@ -93,10 +118,20 @@ func SetView(scale float64, w, h int) error {
 // the estimate is never larger than the measured viewport and at most 2 pixels smaller.
 
 // FramePhysW is the visible window width minus the page viewport width (physical pixels).
-func FramePhysW() float64 { return 10*DeviceScale - 8 }
+func FramePhysW() float64 {
+	if points {
+		return 0
+	}
+	return 10*DeviceScale - 8
+}
 
 // FramePhysH is the visible window height minus the page viewport height (physical pixels).
-func FramePhysH() float64 { return 32 * DeviceScale }
+func FramePhysH() float64 {
+	if points {
+		return macFrameH
+	}
+	return 32 * DeviceScale
+}
 
 // SlotGap is the gap between adjacent slots (physical pixels, horizontal and vertical); there is none along the edges of the work area.
 // A monitor that would fit fewer slots because of the gaps gets none (the number of slots comes first).
@@ -104,7 +139,7 @@ const SlotGap = 4
 
 // ViewportOf estimates the page viewport (CSS pixels) of an app window in a slot of the given size in physical pixels.
 func ViewportOf(w, h int) Size {
-	return Size{W: int((float64(w) - FramePhysW()) / DeviceScale), H: int((float64(h) - FramePhysH()) / DeviceScale)}
+	return Size{W: int((float64(w) - FramePhysW()) / UnitScale()), H: int((float64(h) - FramePhysH()) / UnitScale())}
 }
 
 // Monitor is one monitor. Bounds and Work are in physical pixels, Scale is DPI/96.
@@ -197,6 +232,9 @@ type Slot struct {
 
 // cellFits reports whether a slot of the given size in physical pixels fits the required viewport.
 func cellFits(w, h int) bool {
+	if points && (w < macMinW || h < macMinH) {
+		return false
+	}
 	v := ViewportOf(w, h)
 	return v.W >= ViewportW && v.H >= ViewportH
 }
@@ -262,7 +300,7 @@ func ComputeSlots(mons []Monitor) (slots []Slot, notes []string) {
 	no := 1
 	add := func(ms []Monitor) {
 		for _, m := range ms {
-			s := DeviceScale
+			s := UnitScale()
 			kind := i18n.T("portrait", "竖屏")
 			if m.Landscape() {
 				kind = i18n.T("landscape", "横屏")

@@ -5,15 +5,23 @@ package ui
 // Stubs for unsupported systems, so that the rest of the code compiles and the pure logic can be tested. The methods here are
 // what a port to a new system has to implement.
 
-import "github.com/bugstan/wingrid/internal/i18n"
+import (
+	"runtime"
+
+	"github.com/bugstan/wingrid/internal/i18n"
+)
 
 // Tray is a running tray UI.
 type Tray struct{}
 
 var errUnsupported = i18n.Error("the tray UI does not support this system", "托盘界面不支持这个系统")
 
-// RunWith starts the tray.
+// RunWith starts the tray. macOS has no user interface yet: serve runs without one there, notifications are only logged and no dialog is
+// ever confirmed.
 func RunWith(icon []byte, snap func() Snapshot, act Actions, opt Options) (*Tray, error) {
+	if runtime.GOOS == "darwin" {
+		return &Tray{}, nil
+	}
 	return nil, errUnsupported
 }
 

@@ -37,7 +37,7 @@ func call(route string, req any, timeout time.Duration) (any, error) {
 
 func run(cmd string, args []string) (any, error) {
 	if !osutil.Supported {
-		return nil, fmt.Errorf(i18n.T("wingrid only runs on Windows for now (this machine: %s)", "wingrid 目前只能在 Windows 上运行（本机为 %s）"), runtime.GOOS)
+		return nil, fmt.Errorf(i18n.T("this build does not run on %s: wingrid supports Windows and macOS (built on a Mac with cgo)", "这个程序不能在 %s 上运行：wingrid 支持 Windows 和 macOS（在 Mac 上启用 cgo 编译）"), runtime.GOOS)
 	}
 	winmgr.InitDPI()
 	fs := flag.NewFlagSet(cmd, flag.ContinueOnError)
@@ -47,7 +47,7 @@ func run(cmd string, args []string) (any, error) {
 	parse := func() error { return fs.Parse(args) }
 	switch cmd {
 	case "serve":
-		return nil, serve.Run()
+		return nil, osutil.RunMain(serve.Run)
 	case "serve-spawn":
 		// Intermediate process: starts serve detached from the console and exits at once, so serve's parent is not in the process chain of the foreground program
 		exe, err := os.Executable()

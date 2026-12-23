@@ -12,12 +12,14 @@ import (
 	"github.com/bugstan/wingrid/internal/cdpproxy"
 	"github.com/bugstan/wingrid/internal/chromeproc"
 	"github.com/bugstan/wingrid/internal/i18n"
+	"github.com/bugstan/wingrid/internal/winmgr"
 )
 
 // proxyLink is a connection through internal/cdpproxy with the CDP pipe of Chrome as its upstream. serve uses the proxy's own session
 // (not rewritten, not counted as a client) for cleanup, the GPU check and reading the version.
 type proxyLink struct {
-	p *cdpproxy.Proxy
+	p   *cdpproxy.Proxy
+	pid uint32
 }
 
 func (l *proxyLink) Version() (string, error) {
@@ -38,7 +40,10 @@ func (l *proxyLink) Clean(clearStorage bool) (int, error) {
 // RequestClose only asks the browser to exit normally; the proxy and its clients stay until the upstream disconnects.
 func (l *proxyLink) RequestClose() error { return l.p.RequestBrowserClose() }
 
-func (l *proxyLink) Close() { l.p.Close() }
+func (l *proxyLink) Close() {
+	winmgr.Detach(l.pid)
+	l.p.Close()
+}
 
 // Done is closed when the upstream disconnects (Chrome closed the pipe or exited) or the proxy is closed.
 func (l *proxyLink) Done() <-chan struct{} { return l.p.Done() }
@@ -55,7 +60,7 @@ func openPipeLink(port int, proc *chromeproc.Process, logf func(string, ...any),
 	if err != nil {
 		return nil, fmt.Errorf(i18n.T("CDP proxy on port %d failed to start: %w", "端口 %d 的 CDP 代理启动失败：%w"), port, err)
 	}
-	return &proxyLink{p: p}, nil
+	return &proxyLink{p: p, pid: proc.PID}, nil
 }
 
 // Pages samples through the internal session, so the periodic check of serve does not count as an external request.

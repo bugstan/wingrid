@@ -86,7 +86,7 @@ func recSessionError(name string, sess *api.Session) error {
 	if sess.ScreenOff {
 		parts = append(parts, i18n.T("screen off", "显示器已关闭"))
 	}
-	return api.Fail(http.StatusConflict, api.CodeSessionLocked, i18n.T("Windows state: %s. Without working vertical sync the recording timing is invalid, so the recording lock is refused; unlock the session, turn the screen on and retry (if it is still refused then, run wingrid serve-stop and retry: serve queries the session state again when it restarts)", "Windows %s，显示器垂直同步失效、录帧时序无效，不受理录帧锁；解锁并亮屏后重试（确已解锁亮屏仍被拒时，wingrid serve-stop 后重试，serve 重启会重新查询会话状态）"), strings.Join(parts, i18n.T(", ", "、")))
+	return api.Fail(http.StatusConflict, api.CodeSessionLocked, i18n.T("Session state: %s. Without working vertical sync the recording timing is invalid, so the recording lock is refused; unlock the session, turn the screen on and retry (if it is still refused then, run wingrid serve-stop and retry: serve queries the session state again when it restarts)", "当前会话%s，显示器垂直同步失效、录帧时序无效，不受理录帧锁；解锁并亮屏后重试（确已解锁亮屏仍被拒时，wingrid serve-stop 后重试，serve 重启会重新查询会话状态）"), strings.Join(parts, i18n.T(", ", "、")))
 }
 
 // stopTimeout turns timeoutSec of /stop into the time to wait for a normal close: 0 to 60, where 0 means 10 seconds; out of range is a 400.

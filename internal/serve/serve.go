@@ -1,7 +1,7 @@
 // Package serve is the resident process of wingrid. It holds the state (in memory; the cleanup settings, yielded monitors, primary monitor openings and the Chrome version
-// are written atomically to %LOCALAPPDATA%\wingrid\state.json), offers the control API (127.0.0.1:9530), launches, places and reaps Chrome instances
+// are written atomically to state.json in the run directory), offers the control API (127.0.0.1:9530), launches, places and reaps Chrome instances
 // with a CDP proxy for each, tracks windows (auto-restore, WS_EX_NOACTIVATE, foreground watch), handles system events (relayout on monitor changes,
-// recordings invalidated by a locked session or a screen that is off, keep-awake) and shows the tray UI (internal/ui).
+// recordings invalidated by a locked session or a screen that is off, keep-awake) and shows the tray UI (internal/ui; none on macOS yet).
 // It ends only through "Quit" in the tray or serve-stop (confirmed first; all instances close with it).
 package serve
 

@@ -1,4 +1,4 @@
-//go:build !windows
+//go:build !windows && !(darwin && cgo)
 
 // Package osutil has the system functions used by the command line and serve: data directory, starting a detached
 // process, redirecting standard error, opening a file, a rotating log file.

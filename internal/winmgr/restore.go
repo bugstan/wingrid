@@ -157,6 +157,7 @@ func orUnknown(s string) string {
 // thumbnails and hover previews are hosted by XamlExplorerHostIslandWindow).
 var taskbarClasses = map[string]bool{
 	"Shell_TrayWnd": true, "Shell_SecondaryTrayWnd": true, "TaskListThumbnailWnd": true, "XamlExplorerHostIslandWindow": true,
+	"Dock": true, // macOS, see tracker_darwin.go
 }
 
 // TaskbarClick reports whether the user brought the instance window to the foreground by clicking a taskbar button /
@@ -198,6 +199,7 @@ func ClickedOn(s FgSource, hwnd uintptr) bool {
 // pass for a user action.
 var shellSwitchClasses = map[string]bool{
 	"MultitaskingViewFrame": true, "XamlExplorerHostIslandWindow": true, "TaskSwitcherWnd": true, "ForegroundStaging": true,
+	"AppSwitcher": true, // Command+Tab on macOS, see tracker_darwin.go
 }
 
 // ShellSwitchInputMS is how recent the keyboard or mouse input must be for a switch through Explorer: from releasing

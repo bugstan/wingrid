@@ -12,6 +12,7 @@ package alloc
 
 import (
 	"fmt"
+	"runtime"
 	"sort"
 	"strings"
 
@@ -136,9 +137,9 @@ func Check(n Need, mons []Monitor, ports int) string {
 				}
 				raise := ""
 				if !hzOK {
-					raise = fmt.Sprintf(i18n.T(" and raise its refresh rate to %s Hz or higher (Settings → System → Display → Advanced display)", "并把它的刷新率调到 %s Hz 或以上（设置 → 系统 → 屏幕 → 高级显示）"), fmtHz(n.MinHz))
+					raise = fmt.Sprintf(i18n.T(" and raise its refresh rate to %s Hz or higher (%s)", "并把它的刷新率调到 %s Hz 或以上（%s）"), fmtHz(n.MinHz), displaySettings())
 				}
-				primary = append(primary, fmt.Sprintf(i18n.T("open the primary monitor (%s)%s: wingrid reclaim -monitor primary, or tray → Monitors (the primary monitor is left to you by default)", "开放主屏（%s）%s：wingrid reclaim -monitor 主屏，或托盘 → 显示器（主屏默认留给用户）"), where, raise))
+				primary = append(primary, fmt.Sprintf(i18n.T("open the primary monitor (%s)%s: wingrid reclaim -monitor primary%s (the primary monitor is left to you by default)", "开放主屏（%s）%s：wingrid reclaim -monitor 主屏%s（主屏默认留给用户）"), where, raise, orTray()))
 			}
 			continue
 		}
@@ -148,11 +149,11 @@ func Check(n Need, mons []Monitor, ports int) string {
 		}
 		switch {
 		case !hzOK && slots >= n.N && canRaise:
-			next = append(next, fmt.Sprintf(i18n.T("raise the refresh rate of %s to %s Hz or higher (Settings → System → Display → Advanced display)", "把%s的刷新率调到 %s Hz 或以上（设置 → 系统 → 屏幕 → 高级显示）"), m.Ref(), fmtHz(n.MinHz)))
+			next = append(next, fmt.Sprintf(i18n.T("raise the refresh rate of %s to %s Hz or higher (%s)", "把%s的刷新率调到 %s Hz 或以上（%s）"), m.Ref(), fmtHz(n.MinHz), displaySettings()))
 		case !hzOK && slots >= n.N:
 			next = append(next, fmt.Sprintf(i18n.T("%s supports at most %s Hz at its current resolution, below the requirement", "%s当前分辨率最高只支持 %s Hz，达不到要求"), m.Ref(), fmtHz(m.MaxRefreshHz)))
 		case hzOK && m.Yielded && m.AllSlots >= n.N:
-			next = append(next, fmt.Sprintf(i18n.T("reclaim the yielded monitor %s (wingrid reclaim -monitor %s, or tray → Monitors)", "收回已让出的%s（wingrid reclaim -monitor %s，或托盘 → 显示器）"), m.Ref(), m.Device))
+			next = append(next, fmt.Sprintf(i18n.T("reclaim the yielded monitor %s (wingrid reclaim -monitor %s%s)", "收回已让出的%s（wingrid reclaim -monitor %s%s）"), m.Ref(), m.Device, orTray()))
 		}
 	}
 	next = append(next, primary...)
@@ -333,4 +334,20 @@ func MonitorsOf(mons []geom.Monitor, all, usable []geom.Slot, yielded []string) 
 	}
 	sort.SliceStable(out, func(i, j int) bool { return out[i].Device < out[j].Device })
 	return out
+}
+
+// displaySettings is where the user changes the refresh rate.
+func displaySettings() string {
+	if runtime.GOOS == "darwin" {
+		return i18n.T("System Settings → Displays", "系统设置 → 显示器")
+	}
+	return i18n.T("Settings → System → Display → Advanced display", "设置 → 系统 → 屏幕 → 高级显示")
+}
+
+// orTray is the other way to open or reclaim a monitor; there is no tray on macOS.
+func orTray() string {
+	if runtime.GOOS == "darwin" {
+		return ""
+	}
+	return i18n.T(", or tray → Monitors", "，或托盘 → 显示器")
 }

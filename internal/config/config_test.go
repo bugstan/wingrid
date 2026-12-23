@@ -1,6 +1,8 @@
 package config
 
 import (
+	"encoding/json"
+	"runtime"
 	"testing"
 
 	"github.com/bugstan/wingrid/internal/cdpproxy"
@@ -10,10 +12,15 @@ import (
 
 func TestParseConfig(t *testing.T) {
 	c, err := parseConfig([]byte("\xef\xbb\xbf{}"))
-	if err != nil || c.Scale != 1.5 || c.Viewport != (Viewport{400, 800}) || c.RecordCapacity != 2 || c.CleanOrigins != nil || c.ChromePath != "" {
+	if err != nil || c.Scale != 1.5 || c.Viewport != defaults().Viewport || c.RecordCapacity != 2 || c.CleanOrigins != nil || c.ChromePath != "" {
 		t.Fatalf("an empty configuration should give the defaults: %+v %v", c, err)
 	}
-	c, err = parseConfig([]byte(`{"chromePath":"D:\\chrome.exe","scale":1,"viewport":{"width":1280,"height":720},"cleanOrigins":["http://localhost:3000"],"recordCapacity":3}`))
+	chrome := `D:\chrome.exe`
+	if runtime.GOOS == "darwin" {
+		chrome = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+	}
+	quoted, _ := json.Marshal(chrome)
+	c, err = parseConfig([]byte(`{"chromePath":` + string(quoted) + `,"scale":1,"viewport":{"width":1280,"height":720},"cleanOrigins":["http://localhost:3000"],"recordCapacity":3}`))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -25,8 +32,28 @@ func TestParseConfig(t *testing.T) {
 	if err := c.apply(); err != nil {
 		t.Fatal(err)
 	}
-	if chromeproc.ChromePath != `D:\chrome.exe` || geom.DeviceScale != 1 || geom.ViewportW != 1280 || geom.ViewportH != 720 || len(cdpproxy.CleanOrigins) != 1 || Current.RecordCapacity != 3 {
+	if chromeproc.ChromePath != chrome || geom.DeviceScale != 1 || geom.ViewportW != 1280 || geom.ViewportH != 720 || len(cdpproxy.CleanOrigins) != 1 || Current.RecordCapacity != 3 {
 		t.Errorf("not applied: %+v", Current)
+	}
+}
+
+func TestCheckChromePath(t *testing.T) {
+	for _, c := range []struct {
+		goos, path string
+		ok         bool
+	}{
+		{"windows", "", true},
+		{"windows", `C:\Chrome\chrome.exe`, true},
+		{"windows", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", false},
+		{"darwin", "", true},
+		{"darwin", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", true},
+		{"darwin", "/Applications/Google Chrome.app", false},
+		{"darwin", "Google Chrome", false},
+		{"darwin", "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge", false},
+	} {
+		if err := checkChromePath(c.path, c.goos); (err == nil) != c.ok {
+			t.Errorf("%s %q: %v", c.goos, c.path, err)
+		}
 	}
 }
 

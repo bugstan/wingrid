@@ -2,11 +2,11 @@
 
 [English](README.md) | 中文
 
-在 Windows 上同时开多个 Chrome，把窗口排成格子，让多个脚本或 AI 代理各用一个，而且**不抢你的键盘焦点**。
+在 Windows 或 macOS 上同时开多个 Chrome，把窗口排成格子，让多个脚本或 AI 代理各用一个，而且**不抢你的键盘焦点**。
 
 [使用说明](docs/usage.zh-CN.md) | [HTTP 接口](docs/http-api.md)（英文） | [设计](docs/design.md)（英文） | [更新记录](CHANGELOG.md)（英文） | [待办](TODO.md)（英文）
 
-<img src="assets/panel-zh.png" width="400" alt="托盘图标的浮窗">
+<img src="assets/panel-zh.png" width="400" alt="Windows 托盘图标的浮窗">
 
 - **排格子**：新实例自动进显示器上的空格子，窗口被拖走或最小化后自动归位。主屏默认留给你，需要时再开放。
 - **不抢焦点**：启动实例、页面脚本的 `window.focus()`、CDP 的 `Page.bringToFront` 都不会改变你当前的前台窗口。
@@ -17,20 +17,26 @@
 
 ## 系统要求
 
-- Windows 11（Windows 10 未测试）；macOS 与 Linux 还不能用
+- Windows 11（Windows 10 未测试），或 macOS 26（其他版本未测试）；不支持 Linux
 - Google Chrome 和可用的 GPU：实例走软件渲染时会拒绝启动
 
 ## 安装
 
-从[发布页](https://github.com/bugstan/wingrid/releases/latest)下载 `wingrid.exe`。程序没有代码签名，启动时 Windows 可能会警告。也可以用 Go 安装（版本见 `go.mod`）：
+**Windows**：从[发布页](https://github.com/bugstan/wingrid/releases/latest)下载 `wingrid.exe`。程序没有代码签名，启动时 Windows 可能会警告。
+
+也可以用 Go 安装（版本见 `go.mod`）：`go install github.com/bugstan/wingrid@latest`。
+
+**macOS**：用 Go 安装，还需要 Xcode 或它的命令行工具。第一个发布版还不含 macOS，所以要装当前的代码：
 
 ```
-go install github.com/bugstan/wingrid@latest
+go install github.com/bugstan/wingrid@main
 ```
 
-想自己编译就克隆仓库，运行 `./build.sh`，生成 `dist/wingrid.exe`。在 Linux、WSL、macOS 上也能编译；程序要放到 Windows 本地磁盘上运行。
+想自己编译就克隆仓库，运行 `./build.sh`：在任何系统上都生成 `dist/wingrid.exe`，在 Mac 上还生成 `dist/wingrid`。`wingrid.exe` 要放到 Windows 本地磁盘上运行。
 
 ## 快速开始
+
+在 macOS 上，要在桌面会话里运行（如「终端」），不能经 SSH 运行。
 
 只有一块显示器时，先把它开放给 wingrid：`wingrid serve-start`，再 `wingrid reclaim -monitor 主屏`。
 
@@ -38,7 +44,7 @@ go install github.com/bugstan/wingrid@latest
 wingrid start -owner demo
 ```
 
-常驻进程没在运行时会自动启动（托盘里出现图标），然后输出这个实例的信息：
+常驻进程没在运行时会自动启动（Windows 上托盘里出现图标），然后输出这个实例的信息：
 
 ```json
 {
@@ -65,7 +71,7 @@ await page.screenshot({ path: 'shot.png' });
 用完关闭，要带这个实例的凭据：
 
 ```powershell
-$env:WINGRID_TOKEN = "<token>"
+$env:WINGRID_TOKEN = "<token>"      # macOS：export WINGRID_TOKEN="<token>"
 wingrid stop -port 9533
 ```
 
@@ -80,6 +86,7 @@ wingrid 只监听 `127.0.0.1`，并拒绝网页发来的请求。操作某个实
 - 不能用 CDP 新建标签页（`browser.newPage()` 会报错），要用已有的那个。
 - 常驻进程退出时，所有实例会一起关闭。
 - 锁屏或显示器关闭时，页面渲染节奏不真实。
+- macOS 上还没有菜单栏图标、GPU 测量和录音；页面用 `window.open` 开窗口时会占用焦点几毫秒，wingrid 随即还回，正好在这一刻按下的键可能丢失。
 
 ## 开发
 

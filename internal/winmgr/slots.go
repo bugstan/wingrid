@@ -96,7 +96,7 @@ func FixedSlots(specs []SlotSpec, mons []geom.Monitor) (slots []geom.Slot, notes
 				break
 			}
 		}
-		lw, lh := int(float64(r.W)/geom.DeviceScale), int(float64(r.H)/geom.DeviceScale)
+		lw, lh := int(float64(r.W)/geom.UnitScale()), int(float64(r.H)/geom.UnitScale())
 		slots = append(slots, geom.Slot{
 			No: i + 1, Device: m.Device, Rect: r,
 			Logical:  geom.Size{W: lw, H: lh},

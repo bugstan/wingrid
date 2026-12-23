@@ -175,10 +175,13 @@ type Args struct {
 	Main    bool   // the browser main process, which has no --type=
 }
 
-// ParseCmdline parses a Chrome command line.
-func ParseCmdline(cmd string) Args {
+// ParseCmdline parses a Chrome command line of Windows.
+func ParseCmdline(cmd string) Args { return ParseArgs(SplitCommandLine(cmd)) }
+
+// ParseArgs parses the arguments of a Chrome process.
+func ParseArgs(args []string) Args {
 	a := Args{Main: true}
-	for _, arg := range SplitCommandLine(cmd) {
+	for _, arg := range args {
 		switch {
 		case strings.HasPrefix(arg, "--user-data-dir="):
 			a.UserDir = strings.TrimPrefix(arg, "--user-data-dir=")

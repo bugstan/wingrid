@@ -163,6 +163,7 @@ func (s *server) startInstanceMode(ctx context.Context, r api.StartReq) (*api.St
 	if err != nil {
 		return closeUnregistered(startFailed("%v", err), nil)
 	}
+	hwnd = winmgr.Attach(proc.PID, hwnd, link.p.Session()) // from here on the window can also be moved on macOS
 	// Check the slot and register under layoutMu: if a monitor change caused a relayout after the allocation, place by the applied layout instead
 	// (registerSlot, without breaking the refresh rate or same-monitor constraints); a relayout after the registration moves the instance by its registration
 	s.layoutMu.Lock()

@@ -256,7 +256,7 @@ func StackedWindows(byPID map[uint32][]uintptr, alone, shape func(uintptr) bool)
 // width of a normal window is about 516 logical pixels (including the invisible borders), about 774 at the forced
 // scale geom.DeviceScale (the visible frame measures 758). A placed normal window of an instance (a popup window, or
 // the one left after the main window closed) is no wider than the larger of this and the slot width.
-func NormalMaxFrameW() int { return int(516 * geom.DeviceScale) }
+func NormalMaxFrameW() int { return int(516 * geom.UnitScale()) }
 
 // StackShape reports whether a window has the shape of a placed stacked window: not maximized, in some slot (see
 // geom.CurrentSlot), no wider than the larger of the slot width and NormalMaxFrameW, no higher than the slot (each

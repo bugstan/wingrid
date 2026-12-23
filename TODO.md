@@ -4,8 +4,10 @@ Work that is known and not done. Delete an item when it is finished and verified
 
 ## macOS
 
-- Find out whether a Chrome window can be started, moved and shown on macOS without taking the focus. Everything else depends on this.
-- If it can, implement the system-specific packages as described in [Supporting another system](docs/design.md#supporting-another-system).
+- Menu bar icon with the panel, the menu and the confirmation dialogs.
+- GPU measurement and audio recording of a single instance.
+- With the first release that includes macOS: attach a macOS program, and change `@main` to `@latest` in both READMEs.
+- Not verified yet: several monitors, refresh rates above 60 Hz, several Spaces, a page that goes full screen, locking the session and turning off the screen while instances are running, macOS versions other than 26, Macs with Intel processors.
 
 ## Not verified yet
 

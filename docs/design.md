@@ -1,6 +1,6 @@
 # wingrid design
 
-For usage see [usage.md](usage.md), for the control API [http-api.md](http-api.md). This document describes the structure, the rules and the reasons behind them. Measured facts come from Windows 11 with Chrome 154–159.
+For usage see [usage.md](usage.md), for the control API [http-api.md](http-api.md). This document describes the structure, the rules and the reasons behind them. Measured facts come from Windows 11 with Chrome 154–159 and, in the macOS section, from macOS 26 with Chrome 159. Unless stated otherwise, the text describes Windows; [macOS](#macos) lists what is different there.
 
 ## Structure
 
@@ -30,11 +30,14 @@ CLI / program ──HTTP──> control API 127.0.0.1:9530 ──> serve ──W
 | `internal/measure` | GPU counters and per-process audio recording |
 | `internal/ui` | Tray icon, popup panel, menu, dialogs |
 | `internal/osutil` | Data directory, opening files, starting a process detached from the foreground, display language, rotating log |
+| `internal/mac` | System calls of macOS (Cocoa, IOKit), used by the `*_darwin.go` files; the only package with cgo |
 | `internal/i18n` | English and Chinese versions of user-visible text |
 
 ### Supporting another system
 
-System-specific code lives in `*_windows.go`. The `*_other.go` files (`//go:build !windows`) of the same packages are stubs with the same functions. To support another system, implement `chromeproc`, `winmgr`, `syswatch`, `measure`, `ui` and `osutil` for it and narrow the build constraints of `_other.go`. No other file makes system calls.
+System-specific code lives in `*_windows.go` and `*_darwin.go`. The `*_other.go` files of the same packages are stubs with the same functions; `measure` and `ui` also use them on macOS. To support another system, implement `chromeproc`, `winmgr`, `syswatch`, `measure`, `ui` and `osutil` for it and narrow the build constraints of `_other.go`. No other file makes system calls.
+
+The macOS files need cgo and therefore a Mac to build. A build for macOS without cgo contains the stubs and only prints an error.
 
 ### Text
 
@@ -47,6 +50,20 @@ User-visible text is written in both languages at the place of use, `i18n.T("Eng
 - The foreground window is remembered before starting, placing or restoring. It is given back only if an instance window really took the foreground, to the last user window before that. If the user clicked the instance window or its taskbar button, nothing is given back.
 - Whether it was the user is decided from the position and time of recent button presses recorded by a low-level mouse hook. Movements and injected clicks do not count. The results are `focus:user-click`, `focus:user-taskbar`, `focus:user-shell` and `focus:transient`; anything else is `focus:foreground` and triggers a notification.
 - After about 200 seconds without user input the foreground lock of Windows times out and a page script could still take the foreground. This is recorded and reported.
+
+## macOS
+
+What is different from the rest of this document:
+
+- **Starting**: a Chrome that opens a window at startup always takes the foreground. So it is started with `--no-startup-window`, and `chromeproc.Launch` creates the window over the pipe with `Target.createTarget` and `background: true`, which does not activate the app. The result is a normal window with a tab strip, 87 points higher than the page and at least 500 × 375 points large.
+- **Coordinates** are points (`geom.UsePoints`), and one point is one CSS pixel whatever `scale` is. `scale` still determines the pixels of a screenshot.
+- **Moving windows** of another program needs the accessibility permission, so the windows of an instance are listed and moved over its CDP connection (`winmgr.Attach`, `browserwin.go`). Tracking reads them every 500 ms instead of using events.
+- **Foreground**: macOS cannot stop a program from activating itself. The proxy blocks the CDP commands that would do it, and starting, placing, input and screenshots do not. What remains is a page that calls `window.open` or focuses such a window. serve is notified, and unless the user caused the change it activates the previous app again. Measured with 30 rounds of opening and focusing a window while typing 12 keys per second: the foreground was gone for 4 to 19 ms each time, and 1 of 769 keys was lost. None of 2735 keys was lost while the end-to-end test started and closed instances.
+- **Who caused it** is decided without permissions by sampling the mouse button, Command and Tab every 25 ms: a click on the window or the Dock and Command+Tab are the user's. The Dock is recognized by the part of the screen outside the work area. A Dock that hides automatically has no such part; its window exists only while it is shown, so then a click near an edge counts.
+- **Work area**: every instance adds an icon to the Dock, which changes its height by a few points. Changes up to 24 points are ignored (`steadyWork`), otherwise every start would lay out all slots again.
+- **Closing the last window** does not end Chrome on macOS; serve then closes the browser.
+- **Keychain**: `--use-mock-keychain` avoids the keychain dialog, which would take the foreground.
+- **serve** runs the Cocoa event loop on the main thread (`osutil.RunMain`) as an app without a Dock icon, and turns off App Nap, which would slow down its timers.
 
 ## Life of an instance
 
@@ -109,17 +126,18 @@ These four variables start a second serve that does not touch the one in daily u
 | `WINGRID_USERDIR_PREFIX` | `wg-dev` |
 | `WINGRID_DIR` | absolute path |
 
-`WINGRID_SLOTS=x,y,w,h[@DISPLAYn][;…]` sets the slots explicitly (physical pixels). Slots outside the screen disturb nobody, and screenshots still work. From WSL, pass the variables with `WSLENV`. The instance has its own `config.json`, profiles, state and logs in `WINGRID_DIR`.
+`WINGRID_SLOTS=x,y,w,h[@DISPLAYn][;…]` sets the slots explicitly (physical pixels, points on macOS). On Windows, slots outside the screen disturb nobody, and screenshots still work; macOS moves such windows back onto the screen. From WSL, pass the variables with `WSLENV`. The instance has its own `config.json`, profiles, state and logs in `WINGRID_DIR`.
 
 ### Tests
 
 - `check.sh` runs gofmt, `go vet` for the three systems and `go test ./...`, which tests the pure logic on any system.
 - `*_windows_test.go` must run on Windows: use `go test ./...` there, or cross-compile the test programs and run them in the source directories.
+- `*_darwin_test.go` must run on a Mac: use `./check.sh` there. A development instance must be started in the desktop session.
 - `e2e/lease.mjs` (Node 22 or later) tests the whole lease flow. It connects to a development instance only and needs exactly two `WINGRID_SLOTS` on the same monitor.
 
 ### Build
 
-`build.sh` uses go-winres to compile the icons and the application manifest into `rsrc_windows_amd64.syso`, which is committed so that `go install` includes it. Without the manifest the task dialogs do not open. After changing an icon run `assets/build.sh`, then `build.sh`.
+`build.sh` builds the Windows version, and on a Mac the macOS version as well. It uses go-winres to compile the icons and the application manifest into `rsrc_windows_amd64.syso`, which is committed so that `go install` includes it. Without the manifest the task dialogs do not open. After changing an icon run `assets/build.sh`, then `build.sh`.
 
 ### Pointers passed to Win32
 

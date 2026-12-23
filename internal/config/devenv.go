@@ -182,7 +182,7 @@ func Setup() error {
 	return setupConfig()
 }
 
-// defaultDir is the default run directory: %LOCALAPPDATA%\wingrid (see Dir).
+// defaultDir is the default run directory: %LOCALAPPDATA%\wingrid, on macOS ~/Library/Application Support/wingrid (see Dir).
 func defaultDir() string { return filepath.Join(osutil.DataDir(), "wingrid") }
 
 // Dir is the run directory (configuration, state, logs, profiles): %LOCALAPPDATA%\wingrid by default, WINGRID_DIR for a development instance.
