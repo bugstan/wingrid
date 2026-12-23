@@ -40,7 +40,7 @@ To get several instances on one monitor, send one `/start` for each with the sam
 | `/gpu`, `/audio`, `/audio-stop` | yes | Measure GPU usage, record audio |
 | `/status` (GET) | | Monitors, slots, instances, locks and queue; `format=text` for readable text |
 | `/slots` (GET) | | Slots and monitors |
-| `/health`, `/version`, `/now` (GET) | | Whether serve runs, versions, the current time in milliseconds |
+| `/health`, `/version`, `/now` (GET) | | Whether serve runs, the versions of wingrid and Chrome, the current time in milliseconds |
 | `/yield`, `/reclaim` | | Yield / reclaim a monitor |
 | `/cleanup` | | Read or change the settings of automatic cleanup |
 | `/reap` | | Close leftover instances |

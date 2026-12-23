@@ -18,6 +18,7 @@
 | `wingrid env -port N` | 输出设置 `WINGRID_CDP_URL`、`WINGRID_PORT`、`WINGRID_TOKEN` 的 shell 语句（bash） |
 | `wingrid gpu -port N` / `audio -port N -out a.wav` | 测 GPU 占用 / 录声音 |
 | `wingrid reap` | 回收遗留实例 |
+| `wingrid version` | 显示 wingrid 和 Chrome 的版本 |
 | `wingrid serve-stop` | 退出常驻进程（有实例时要加 `-force`，实例会一并关闭） |
 
 针对某个实例的命令（`-port N`）要把它的凭据放在环境变量 `WINGRID_TOKEN` 里。

@@ -18,6 +18,7 @@ Run `wingrid` without arguments for all commands and flags. Results are JSON on 
 | `wingrid env -port N` | Print shell lines (bash) that set `WINGRID_CDP_URL`, `WINGRID_PORT` and `WINGRID_TOKEN` |
 | `wingrid gpu -port N` / `audio -port N -out a.wav` | Measure GPU usage / record audio |
 | `wingrid reap` | Close leftover instances |
+| `wingrid version` | Show the versions of wingrid and Chrome |
 | `wingrid serve-stop` | Stop the background process (with `-force` if instances are running; they close with it) |
 
 Commands for one instance (`-port N`) need its token in the environment variable `WINGRID_TOKEN`.

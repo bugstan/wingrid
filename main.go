@@ -29,9 +29,9 @@ Instances (through serve)
   reap [-older 2h] [-idle 30m] [-dry]   each threshold is 0 (ignore this condition) or at least 2h / 30m (invalid flags: exit code 2); orphans with a broken pipe are always reaped
   yield -monitor NAME | reclaim -monitor NAME   NAME is left / center / right (screen 1, screen 2, ... with more than 3 monitors), primary, a model or DISPLAYn; the primary monitor is yielded by default, reclaim opens it
   gpu -port N [-seconds 10] | audio -port N -out PATH.wav [-seconds N] | audio-stop -port N
-  status [-text] | version
+  status [-text]
 Queries (run locally when serve is not running)
-  monitors | slots | free | windows [-all] | proc-chain -pid N
+  monitors | slots | free | windows [-all] | proc-chain -pid N | version
 Development instance (environment variables; the default configuration applies when none is set. Setting any of WINGRID_API / PORT_MIN / USERDIR_PREFIX / DIR requires all four, isolated from the default configuration)
   WINGRID_API=127.0.0.1:PORT            control API (default 127.0.0.1:9530)
   WINGRID_PORT_MIN=N                    proxy port range N to N+31 (the port pool grows with the number of slots within the range; default 9533)
@@ -56,9 +56,9 @@ serve 管理
   reap [-older 2h] [-idle 30m] [-dry]   阈值为 0（不按该条件）或不小于 2h / 30m（参数错误退出码 2）；管道已断的无主实例总会回收
   yield -monitor 显示器 | reclaim -monitor 显示器   显示器为左屏 / 中屏 / 右屏（多于 3 块为屏 1、屏 2…）、主屏、型号或 DISPLAYn；主屏默认让出，reclaim 开放
   gpu -port N [-seconds 10] | audio -port N -out 路径.wav [-seconds N] | audio-stop -port N
-  status [-text] | version
+  status [-text]
 查询（serve 不在时本地执行）
-  monitors | slots | free | windows [-all] | proc-chain -pid N
+  monitors | slots | free | windows [-all] | proc-chain -pid N | version
 开发实例（环境变量；都不设为默认配置。设了 WINGRID_API / PORT_MIN / USERDIR_PREFIX / DIR 任一项就须四项全设，且与默认配置隔离）
   WINGRID_API=127.0.0.1:端口            控制接口（默认 127.0.0.1:9530）
   WINGRID_PORT_MIN=N                    代理端口段 N～N+31（端口池随格子数在段内动态取用；默认 9533）

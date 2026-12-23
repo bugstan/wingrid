@@ -4,6 +4,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/).
 
 ## [Unreleased]
 
+### Added
+
+- `wingrid version`, `/version` and `serve.log` show the version of wingrid. The command also works while the background process is not running.
+
 ## [0.1.0] - 2026-12-24
 
 First version, for Windows 11.

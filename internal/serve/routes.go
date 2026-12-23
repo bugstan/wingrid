@@ -173,7 +173,7 @@ func (s *server) routes() {
 		}
 		var last string
 		s.store.View(func(st *state.State) { last = st.LastVersion })
-		return map[string]any{"build": s.build, "serveStartedAt": s.startedAt, "chrome": last}, nil
+		return map[string]any{"version": Version(), "build": s.build, "serveStartedAt": s.startedAt, "chrome": last}, nil
 	})
 	h("/quit", func(b []byte) (any, error) {
 		var r api.QuitReq

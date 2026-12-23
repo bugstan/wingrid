@@ -4,7 +4,7 @@ For usage see [usage.md](usage.md), for the control API [http-api.md](http-api.m
 
 ## Structure
 
-`wingrid serve` is the background process (package `internal/serve`). It owns all state: instances, slots, the queue, locks and leases. The other subcommands are HTTP clients of it; `monitors`, `slots`, `free`, `windows` and `status` also work locally when it is not running.
+`wingrid serve` is the background process (package `internal/serve`). It owns all state: instances, slots, the queue, locks and leases. The other subcommands are HTTP clients of it; `monitors`, `slots`, `free`, `windows`, `status` and `version` also work locally when it is not running.
 
 ```
 CDP client ──HTTP/WebSocket──> proxy 127.0.0.1:9533+ ──pipe──> Chrome

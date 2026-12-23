@@ -298,7 +298,7 @@ func Run() (err error) {
 	s.leases = s.newLeases()
 	defer s.leases.Shutdown()
 	s.routes()
-	s.logf("serve starting (PID %d, build %s), parent process chain: %v", os.Getpid(), s.build, winmgr.ProcChain(uint32(os.Getpid())))
+	s.logf("serve starting (%s, PID %d, build %s), parent process chain: %v", Version(), os.Getpid(), s.build, winmgr.ProcChain(uint32(os.Getpid())))
 	if d := config.Dev.String(); d != "" {
 		s.logf("%s", d)
 	}
