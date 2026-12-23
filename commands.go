@@ -220,11 +220,12 @@ func run(cmd string, args []string) (any, error) {
 		}
 		return call("/audio-stop", api.PortReq{Port: *p}, 10*time.Second)
 	case "version":
-		out, err := call("/version", nil, 5*time.Second)
+		var raw json.RawMessage
+		err := client.Call("/version", nil, &raw, 5*time.Second)
 		if errors.Is(err, api.ErrNotRunning) {
 			return map[string]any{"version": serve.Version()}, nil
 		}
-		return out, err
+		return raw, err
 	case "status":
 		text := fs.Bool("text", false, i18n.T("print readable text", "输出人读文本"))
 		if err := parse(); err != nil {
