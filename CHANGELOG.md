@@ -1,0 +1,18 @@
+# Changelog
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/). Only changes that users notice are listed.
+
+## [Unreleased]
+
+First version, for Windows 11.
+
+### Added
+
+- Instances of Chrome in a grid of slots on all monitors, without taking the keyboard focus.
+- A CDP address with a random token for every instance.
+- A queue for slots, groups on one monitor, a minimum refresh rate, locks and leases.
+- Yielding and reclaiming monitors.
+- Automatic cleanup of idle instances.
+- GPU usage and audio recording of a single instance, and events that tell whether a recording was disturbed.
+- Tray icon with a panel and a menu, in English and Chinese.
+- Command line and HTTP API.

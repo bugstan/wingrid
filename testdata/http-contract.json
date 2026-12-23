@@ -1,0 +1,294 @@
+{
+  "schemaVersion": 1,
+  "note": "Examples of the wingrid HTTP control API for server tests and client implementations. Tokens, lease ids, ports and process identities are samples. Cases with token: true need the X-Wingrid-Token header. Compare only the status, code and response fields, not the error text.",
+  "constants": {
+    "leaseTtlMs": 60000,
+    "renewIntervalMs": 10000,
+    "renewTimeoutMs": 5000,
+    "startWaitDefaultSec": 300,
+    "lockWaitDefaultSec": 600,
+    "waitMaxSec": 3600,
+    "stopTimeoutDefaultSec": 10,
+    "maxGroupSize": 32,
+    "groupNameMaxBytes": 64,
+    "groupTombMs": 600000,
+    "receiptKeepMs": 3600000,
+    "closeRetryFirstMs": 1000,
+    "closeRetryMaxMs": 30000
+  },
+  "cases": [
+    {
+      "name": "start-lease",
+      "route": "/start",
+      "token": false,
+      "request": {
+        "owner": "agent-example",
+        "waitSec": 300,
+        "lease": { "idleCleanup": true }
+      },
+      "status": 200,
+      "response": {
+        "port": 9533,
+        "slot": 1,
+        "pid": 4242,
+        "created": 133000000000000000,
+        "token": "token-example",
+        "cdpUrl": "http://127.0.0.1:9533/token-example",
+        "windowName": "agent-example",
+        "version": "Chrome/0.0.0.0",
+        "gpuDevice": "Example GPU",
+        "closedTabs": 0,
+        "cleaned": true,
+        "display": {
+          "slot": 1,
+          "device": "DISPLAY1",
+          "refreshHz": 240,
+          "scale": 1,
+          "adapter": "Example GPU",
+          "output": "internal",
+          "name": "Right · Example (DISPLAY1)",
+          "windowDevice": "DISPLAY1"
+        },
+        "lease": { "id": "lease-00000000000000000000000000000000", "ttlMs": 60000 }
+      }
+    },
+    {
+      "name": "start-group-member",
+      "route": "/start",
+      "token": false,
+      "request": {
+        "owner": "agent-example-original",
+        "waitSec": 600,
+        "group": "record-4242-0123456789ab",
+        "groupSize": 2,
+        "minRefreshHz": 120,
+        "lease": { "idleCleanup": true }
+      },
+      "status": 200,
+      "response": {
+        "port": 9534,
+        "slot": 2,
+        "pid": 4243,
+        "created": 133000000000000001,
+        "token": "token-example-2",
+        "cdpUrl": "http://127.0.0.1:9534/token-example-2",
+        "windowName": "agent-example-original",
+        "version": "Chrome/0.0.0.0",
+        "gpuDevice": "Example GPU",
+        "closedTabs": 0,
+        "cleaned": true,
+        "display": {
+          "slot": 2,
+          "device": "DISPLAY1",
+          "refreshHz": 240,
+          "scale": 1
+        },
+        "lease": { "id": "lease-00000000000000000000000000000001", "ttlMs": 60000 }
+      }
+    },
+    {
+      "name": "start-unknown-field",
+      "route": "/start",
+      "token": false,
+      "request": { "owner": "agent-example", "jobId": "job-example" },
+      "status": 400,
+      "response": { "error": "example", "code": "bad_request" }
+    },
+    {
+      "name": "start-queue-timeout",
+      "route": "/start",
+      "token": false,
+      "request": { "owner": "agent-example", "waitSec": 1, "lease": { "idleCleanup": true } },
+      "status": 409,
+      "response": { "error": "example", "code": "queue_timeout" }
+    },
+    {
+      "name": "start-alloc-failed",
+      "route": "/start",
+      "token": false,
+      "request": {
+        "owner": "agent-example",
+        "group": "record-4242-0123456789ab",
+        "groupSize": 2,
+        "minRefreshHz": 1000,
+        "lease": { "idleCleanup": true }
+      },
+      "status": 409,
+      "response": { "error": "example", "code": "alloc_failed" }
+    },
+    {
+      "name": "renew-ok",
+      "route": "/renew",
+      "token": true,
+      "request": { "leaseId": "lease-00000000000000000000000000000000" },
+      "status": 200,
+      "response": { "leaseId": "lease-00000000000000000000000000000000", "ttlMs": 60000 }
+    },
+    {
+      "name": "renew-gone",
+      "route": "/renew",
+      "token": true,
+      "request": { "leaseId": "lease-ffffffffffffffffffffffffffffffff" },
+      "status": 410,
+      "response": { "error": "example", "code": "lease_gone" }
+    },
+    {
+      "name": "renew-forbidden",
+      "route": "/renew",
+      "token": true,
+      "request": { "leaseId": "lease-00000000000000000000000000000000" },
+      "status": 403,
+      "response": { "error": "example", "code": "forbidden" }
+    },
+    {
+      "name": "stop-lease",
+      "route": "/stop",
+      "token": true,
+      "request": { "leaseId": "lease-00000000000000000000000000000000" },
+      "status": 200,
+      "response": {
+        "leaseId": "lease-00000000000000000000000000000000",
+        "port": 9533,
+        "pid": 4242,
+        "created": 133000000000000000,
+        "closed": "normal",
+        "confirmedAt": 1790000000000
+      }
+    },
+    {
+      "name": "stop-lease-repeat",
+      "route": "/stop",
+      "token": true,
+      "request": { "leaseId": "lease-00000000000000000000000000000000", "timeoutSec": 5 },
+      "status": 200,
+      "response": {
+        "leaseId": "lease-00000000000000000000000000000000",
+        "port": 9533,
+        "pid": 4242,
+        "created": 133000000000000000,
+        "closed": "normal",
+        "confirmedAt": 1790000000000
+      }
+    },
+    {
+      "name": "stop-lease-unknown",
+      "route": "/stop",
+      "token": true,
+      "request": { "leaseId": "lease-ffffffffffffffffffffffffffffffff" },
+      "status": 200,
+      "response": { "leaseId": "lease-ffffffffffffffffffffffffffffffff", "port": 0, "pid": 0, "created": 0, "closed": "unknown" }
+    },
+    {
+      "name": "stop-port",
+      "route": "/stop",
+      "token": true,
+      "request": { "port": 9535, "timeoutSec": 10 },
+      "status": 200,
+      "response": { "port": 9535, "pid": 4244, "created": 133000000000000002, "closed": "forced", "confirmedAt": 1790000000000 }
+    },
+    {
+      "name": "stop-unconfirmed",
+      "route": "/stop",
+      "token": true,
+      "request": { "leaseId": "lease-00000000000000000000000000000002" },
+      "status": 503,
+      "response": { "error": "example", "code": "close_unconfirmed", "attempts": 3, "lastError": "example" }
+    },
+    {
+      "name": "stop-both-forms",
+      "route": "/stop",
+      "token": true,
+      "request": { "leaseId": "lease-00000000000000000000000000000000", "port": 9533 },
+      "status": 400,
+      "response": { "error": "example", "code": "bad_request" }
+    },
+    {
+      "name": "lock-rec-units",
+      "route": "/lock",
+      "token": true,
+      "request": { "name": "rec", "port": 9533, "units": 2, "waitSec": 600, "owner": "agent-example" },
+      "status": 200,
+      "response": { "lock": "rec", "units": 2, "capacity": 2, "waitedMs": 0, "holder": "agent-example" }
+    },
+    {
+      "name": "lock-custom-exclusive",
+      "route": "/lock",
+      "token": true,
+      "request": { "name": "site-65", "port": 9533 },
+      "status": 200,
+      "response": { "lock": "site-65", "units": 0, "capacity": 1, "waitedMs": 0, "holder": "agent-example" }
+    },
+    {
+      "name": "lock-timeout",
+      "route": "/lock",
+      "token": true,
+      "request": { "name": "rec", "port": 9534, "units": 1, "waitSec": 3 },
+      "status": 409,
+      "response": { "error": "example", "code": "lock_timeout" }
+    },
+    {
+      "name": "lock-units-out-of-range",
+      "route": "/lock",
+      "token": true,
+      "request": { "name": "site-65", "port": 9533, "units": 2 },
+      "status": 400,
+      "response": { "error": "example", "code": "bad_request" }
+    },
+    {
+      "name": "lock-units-mismatch",
+      "route": "/lock",
+      "token": true,
+      "request": { "name": "rec", "port": 9533, "units": 1 },
+      "status": 409,
+      "response": { "error": "example", "code": "units_mismatch" }
+    },
+    {
+      "name": "lock-rec-session-locked",
+      "route": "/lock",
+      "token": true,
+      "request": { "name": "rec", "port": 9533, "units": 2 },
+      "status": 409,
+      "response": { "error": "example", "code": "session_locked" }
+    },
+    {
+      "name": "unlock-ok",
+      "route": "/unlock",
+      "token": true,
+      "request": { "name": "rec", "port": 9533 },
+      "status": 200,
+      "response": { "lock": "rec", "released": true, "units": 2 }
+    },
+    {
+      "name": "unlock-not-held",
+      "route": "/unlock",
+      "token": true,
+      "request": { "name": "rec", "port": 9534 },
+      "status": 409,
+      "response": { "error": "example", "code": "not_held" }
+    },
+    {
+      "name": "keep-ok",
+      "route": "/keep",
+      "token": true,
+      "request": { "port": 9533, "keep": true },
+      "status": 200,
+      "response": { "port": 9533, "keep": true }
+    },
+    {
+      "name": "port-route-instance-gone",
+      "route": "/keep",
+      "token": true,
+      "request": { "port": 9536, "keep": true },
+      "status": 410,
+      "response": { "error": "example", "code": "instance_gone" }
+    },
+    {
+      "name": "port-route-forbidden",
+      "route": "/lock",
+      "token": true,
+      "request": { "name": "rec", "port": 9533 },
+      "status": 403,
+      "response": { "error": "example", "code": "forbidden" }
+    }
+  ]
+}

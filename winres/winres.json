@@ -1,0 +1,9 @@
+{
+  "RT_GROUP_ICON": {
+    "APP": { "0000": "../assets/app.ico" },
+    "TRAY": { "0000": "../assets/tray.ico" }
+  },
+  "RT_MANIFEST": {
+    "#1": { "0409": "wingrid.manifest" }
+  }
+}
