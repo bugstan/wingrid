@@ -19,15 +19,16 @@ Unlike headless mode, pages are rendered by the real GPU at the refresh rate of 
 
 - Windows 11 (Windows 10 is untested); macOS and Linux are not supported yet
 - Google Chrome and a working GPU: instances that fall back to software rendering are refused
-- Go to build it (version in `go.mod`)
 
 ## Install
+
+Download `wingrid.exe` from the [releases](https://github.com/bugstan/wingrid/releases/latest). It is not signed, so Windows may warn when you start it. Or install it with Go (version in `go.mod`):
 
 ```
 go install github.com/bugstan/wingrid@latest
 ```
 
-Or clone the repository and run `./build.sh`, which writes `dist/wingrid.exe`. This also works on Linux, WSL and macOS; run the program from a local Windows disk.
+To build it yourself, clone the repository and run `./build.sh`, which writes `dist/wingrid.exe`. This also works on Linux, WSL and macOS; run the program from a local Windows disk.
 
 ## Quick start
 

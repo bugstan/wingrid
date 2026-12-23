@@ -19,15 +19,16 @@
 
 - Windows 11（Windows 10 未测试）；macOS 与 Linux 还不能用
 - Google Chrome 和可用的 GPU：实例走软件渲染时会拒绝启动
-- 编译需要 Go（版本见 `go.mod`）
 
 ## 安装
+
+从[发布页](https://github.com/bugstan/wingrid/releases/latest)下载 `wingrid.exe`。程序没有代码签名，启动时 Windows 可能会警告。也可以用 Go 安装（版本见 `go.mod`）：
 
 ```
 go install github.com/bugstan/wingrid@latest
 ```
 
-或者克隆仓库后运行 `./build.sh`，生成 `dist/wingrid.exe`。在 Linux、WSL、macOS 上也能编译；程序要放到 Windows 本地磁盘上运行。
+想自己编译就克隆仓库，运行 `./build.sh`，生成 `dist/wingrid.exe`。在 Linux、WSL、macOS 上也能编译；程序要放到 Windows 本地磁盘上运行。
 
 ## 快速开始
 

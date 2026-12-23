@@ -4,6 +4,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/).
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-24
+
 First version, for Windows 11.
 
 ### Added
@@ -16,3 +18,6 @@ First version, for Windows 11.
 - GPU usage and audio recording of a single instance, and events that tell whether a recording was disturbed.
 - Tray icon with a panel and a menu, in English and Chinese.
 - Command line and HTTP API.
+
+[Unreleased]: https://github.com/bugstan/wingrid/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/bugstan/wingrid/releases/tag/v0.1.0
