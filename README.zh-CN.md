@@ -24,13 +24,15 @@
 
 **Windows**：从[发布页](https://github.com/bugstan/wingrid/releases/latest)下载 `wingrid.exe`。程序没有代码签名，启动时 Windows 可能会警告。
 
-也可以用 Go 安装（版本见 `go.mod`）：`go install github.com/bugstan/wingrid@latest`。
-
-**macOS**：用 Go 安装，还需要 Xcode 或它的命令行工具。第一个发布版还不含 macOS，所以要装当前的代码：
+**macOS**（Apple 芯片）：下面的命令把程序 `wingrid` 放到当前目录：
 
 ```
-go install github.com/bugstan/wingrid@main
+curl -L https://github.com/bugstan/wingrid/releases/latest/download/wingrid-macos-arm64.tar.gz | tar xz
 ```
+
+程序没有经过 Apple 公证。如果改用浏览器下载，要先运行 `xattr -d com.apple.quarantine wingrid`，否则 macOS 会拦下它。
+
+**用 Go 安装**（版本见 `go.mod`）：`go install github.com/bugstan/wingrid@latest`。在 Mac 上还需要 Xcode 或它的命令行工具；Intel Mac 只能这样安装（未测试）。
 
 想自己编译就克隆仓库，运行 `./build.sh`：在任何系统上都生成 `dist/wingrid.exe`，在 Mac 上还生成 `dist/wingrid`。`wingrid.exe` 要放到 Windows 本地磁盘上运行。
 

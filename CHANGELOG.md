@@ -4,6 +4,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/).
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-24
+
 ### Added
 
 - macOS (tested on macOS 26), without GPU measurement and audio recording. See [Usage](docs/usage.md#macos).
@@ -29,5 +31,6 @@ First version, for Windows 11.
 - Tray icon with a panel and a menu, in English and Chinese.
 - Command line and HTTP API.
 
-[Unreleased]: https://github.com/bugstan/wingrid/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/bugstan/wingrid/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/bugstan/wingrid/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/bugstan/wingrid/releases/tag/v0.1.0

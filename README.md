@@ -24,13 +24,15 @@ Unlike headless mode, pages are rendered by the real GPU at the refresh rate of 
 
 **Windows**: download `wingrid.exe` from the [releases](https://github.com/bugstan/wingrid/releases/latest). It is not signed, so Windows may warn when you start it.
 
-Or install it with Go (version in `go.mod`): `go install github.com/bugstan/wingrid@latest`.
-
-**macOS**: install it with Go and Xcode or its Command Line Tools. The first release does not include macOS yet, so take the current state:
+**macOS** (Apple silicon): this writes the program `wingrid` to the current directory:
 
 ```
-go install github.com/bugstan/wingrid@main
+curl -L https://github.com/bugstan/wingrid/releases/latest/download/wingrid-macos-arm64.tar.gz | tar xz
 ```
+
+It is not notarized. If you download the file with a browser instead, macOS blocks the program until you run `xattr -d com.apple.quarantine wingrid`.
+
+**With Go** (version in `go.mod`): `go install github.com/bugstan/wingrid@latest`. On a Mac this also needs Xcode or its Command Line Tools, and it is the way to install wingrid on an Intel Mac (untested).
 
 To build it yourself, clone the repository and run `./build.sh`, which writes `dist/wingrid.exe` on any system and also `dist/wingrid` on a Mac. Run `wingrid.exe` from a local Windows disk.
 
